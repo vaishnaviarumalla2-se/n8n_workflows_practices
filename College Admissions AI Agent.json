@@ -1,0 +1,292 @@
+{
+  "name": "College Admissions AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "College Admission Application",
+        "formDescription": "Please fill in your details to apply for admission",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Student Name"
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Course Applied"
+            },
+            {
+              "fieldLabel": "Phone Number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e0be1ea3-7c6c-44a7-b3ef-653a6d30370a",
+      "name": "On form submission",
+      "webhookId": "015069d6-e340-47e1-a78a-53c52e029036"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=New student application:\n- Name: {{ $json[\"Student Name\"] }}\n- Email: {{ $json[\"Email Address\"] }}\n- Course: {{ $json[\"Course Applied\"] }}\n- Phone: {{ $json[\"Phone Number\"] }}\n\nWrite a warm 3-line welcome message for this student.",
+        "options": {
+          "systemMessage": "=New student application received:\n- Name: {{ $json[\"Student Name\"] }}\n- Email: {{ $json[\"Email Address\"] }}\n- Course: {{ $json[\"Course Applied\"] }}\n- Phone: {{ $json[\"Phone Number\"] }}\n\nWrite a warm personalized welcome message for this student."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        -64
+      ],
+      "id": "8ece41d8-5f20-47f5-9217-233d5b192e16",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        128
+      ],
+      "id": "cb8e4ba5-a453-4ac5-9ab6-717d8c2e7a51",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "tQHQQXq7amivvNkE",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json[\"Email Address\"] }}",
+        "subject": "Welcome to College - Your Application Received!",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -64
+      ],
+      "id": "87985a0a-d6c7-4a5d-bf33-d02269e0457e",
+      "name": "Send a message",
+      "webhookId": "0d5b11f6-3894-4e70-a039-68ab7a8f9e25",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nVTiWdPRtyW1UT3j",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1D5-GJSvxgRKjq-dWuKnPoCLAxGF8UGOu3BteuwGNhUI/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D5-GJSvxgRKjq-dWuKnPoCLAxGF8UGOu3BteuwGNhUI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Student Name": "={{ $('On form submission').item.json[\"Student Name\"] }}",
+            "Email Address": "={{ $('On form submission').item.json[\"Email Address\"] }}",
+            "Course Applied": "={{ $('On form submission').item.json[\"Course Applied\"] }}",
+            "Phone Number": "={{ $('On form submission').item.json[\"Phone Number\"] }}",
+            "AI Welcome Message": "={{ $('AI Agent').item.json.output }}",
+            "Applied At": "={{ $('On form submission').item.json[\"submittedAt\"] }}"
+          },
+          "matchingColumns": [
+            "Email Address"
+          ],
+          "schema": [
+            {
+              "id": "Student Name",
+              "displayName": "Student Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Course Applied",
+              "displayName": "Course Applied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Applied At",
+              "displayName": "Applied At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Welcome Message",
+              "displayName": "AI Welcome Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        -64
+      ],
+      "id": "5bd09a24-199b-4b0e-b5a8-2f8a807ee521",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ofcnWeUSVws8SX21",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8568f085-3c6b-4b74-b868-24ee86844638",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cec676c7e73d31cb3d1f99033ec3a6f29c1b22bce5883a73efe9e2a18c3a453b"
+  },
+  "id": "9rNJMeO6gdCeAWPK",
+  "tags": []
+}

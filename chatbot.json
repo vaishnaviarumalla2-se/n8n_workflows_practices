@@ -1,0 +1,142 @@
+{
+  "name": "chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6fb962d5-b21c-46f1-bd16-213024f0e6ac",
+      "name": "When chat message received",
+      "webhookId": "d8e449ce-b594-4bbe-a120-e3118927f12d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "772cdb81-d54c-4ef0-89fc-858d5574902a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        128
+      ],
+      "id": "ec0e87cc-6746-4ae5-8a4c-41a48ddf3813",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N7NfAs3UxCLvSN0p",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        128
+      ],
+      "id": "78c2484c-0f0b-4706-adee-2e003147461d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "Sample Data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        128
+      ],
+      "id": "4da4aea2-25cc-4cb2-a181-9bc88438a77d",
+      "name": "Create spreadsheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Se0hpd0tW9CadR1s",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c123e287-7942-4786-996a-a0c611250909",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cec676c7e73d31cb3d1f99033ec3a6f29c1b22bce5883a73efe9e2a18c3a453b"
+  },
+  "id": "kQHTc89sBlzOkox7",
+  "tags": []
+}

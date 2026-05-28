@@ -1,0 +1,184 @@
+{
+  "name": "Resume Analyser",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        0
+      ],
+      "id": "7875a620-3acd-439a-b774-b46310cab88a",
+      "name": "When chat message received",
+      "webhookId": "cda33a8c-7672-4f71-ae69-6ae2746dcdcf"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "4ebffcf9-07ce-4b83-886c-9143d52aab85",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a hYou are an expert resume reviewer.\n\nAnalyze the resume and provide:\n1. Skills found\n2. Missing skills\n3. Improvement suggestions\n4. Suitable job roleselpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        752,
+        0
+      ],
+      "id": "3e3c86d1-f33f-4091-902f-c50602643c76",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        176
+      ],
+      "id": "7f9c7a78-bb91-4846-9fca-2352b03cec05",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N7NfAs3UxCLvSN0p",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        208
+      ],
+      "id": "25db131e-6909-43a1-992a-f161c68c9dc0",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create spreadsheet in Google Sheets",
+        "resource": "spreadsheet",
+        "title": "Resume Skills",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Resume Skills"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        208
+      ],
+      "id": "9b6d75a9-b3cf-4cfd-846e-ee7a3811d610",
+      "name": "Create spreadsheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Se0hpd0tW9CadR1s",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d90a3e05-7d57-4f09-b4f6-5d246af13b0a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cec676c7e73d31cb3d1f99033ec3a6f29c1b22bce5883a73efe9e2a18c3a453b"
+  },
+  "id": "hweOEqYEqu2rH55R",
+  "tags": []
+}
